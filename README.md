@@ -27,7 +27,10 @@ J’ai construit ce homelab autour de Jellyfin, puis fait évoluer l’infrastru
 
 ## Architecture actuelle
 
-![Topologie du homelab ESADO. Caddy relie les clients web aux applications, à Grafana et à Jellyfin. AdGuard Home dessert le réseau local. Terraform, Ansible et les sauvegardes opèrent sur les VM Proxmox.](docs/architecture-portfolio.svg)
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/architecture-portfolio-mobile.svg">
+  <img src="docs/architecture-portfolio.svg" alt="Architecture de Homelab ESADO. Caddy donne accès aux services web. AdGuard Home gère le réseau local. Terraform, Ansible et Proxmox assurent l’exploitation et les sauvegardes.">
+</picture>
 
 | Rôle | Services et choix d’architecture |
 |---|---|

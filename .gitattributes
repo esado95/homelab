@@ -1,6 +1,7 @@
 # Statistiques GitHub représentatives des exemples de configuration.
 *.yml linguist-detectable
 *.yaml linguist-detectable
+docs/render-architecture.py linguist-documentation
 auth/access-approve/app.py linguist-vendored
 auth/access-approve/requirements.txt linguist-vendored
 auth/access-approve/Dockerfile linguist-vendored
