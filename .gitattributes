@@ -9,3 +9,4 @@ monitoring/telegram-bot/app.py linguist-vendored
 monitoring/telegram-bot/requirements.txt linguist-vendored
 monitoring/telegram-bot/Dockerfile linguist-vendored
 backup/*.sh linguist-vendored
+auth/sso-gateway/Caddyfile.snippet linguist-detectable=false
