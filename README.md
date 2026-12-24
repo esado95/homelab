@@ -34,8 +34,20 @@ apprenant l'administration système au passage.
 
 ## 🗺️ Architecture
 
-> Une seule porte d'entrée (Caddy), un seul compte (Keycloak), le tout dans une VM Docker
-> sur Proxmox — avec le GPU passé directement à Jellyfin pour le transcodage.
+> Caddy reste le point d'entrée web et Keycloak assure l'authentification unique. Le serveur
+> multimédia conserve son GPU dédié au transcodage Jellyfin.
+
+L'infrastructure Proxmox est désormais répartie par rôle.
+
+| Rôle | Services |
+|---|---|
+| Cinéma, accès web et réseau | Jellyfin, Caddy, Keycloak et DNS domestique |
+| Applications | Root Camp dans une VM dédiée |
+| Surveillance | Prometheus, Grafana et sondes de disponibilité dans une VM dédiée |
+| Administration | Terraform et Ansible depuis une VM de gestion |
+| Laboratoire et modèles | Essais isolés et clonage des nouvelles VM Debian |
+
+Le schéma ci-dessous présente l'architecture média d'origine.
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Architecture Homelab — Proxmox, VM Docker, Caddy, Keycloak SSO, Jellyfin, GPU NVIDIA" width="100%">
@@ -48,7 +60,7 @@ apprenant l'administration système au passage.
 | | |
 |---|---|
 | **Hyperviseur** | Proxmox VE · Intel Core i7 · GPU NVIDIA Quadro P1000 |
-| **VM** | Ubuntu Server 24.04 · 6 vCPU / 12 Go RAM · Docker |
+| **VM multimédia** | Ubuntu Server 24.04 · 6 vCPU / 12 Go RAM · Docker |
 | **Conteneurs** | ~20 services (média · acquisition · SSO · portail · supervision) |
 
 ---
