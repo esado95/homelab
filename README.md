@@ -47,11 +47,19 @@ L'infrastructure Proxmox est désormais répartie par rôle.
 | Administration | Terraform et Ansible depuis une VM de gestion |
 | Laboratoire et modèles | Essais isolés et clonage des nouvelles VM Debian |
 
-Le schéma ci-dessous présente l'architecture média d'origine.
+```mermaid
+flowchart LR
+    Client["Navigateur"] --> Caddy["Caddy"]
+    Caddy --> Media["Jellyfin"]
+    Caddy --> SSO["Keycloak et oauth2-proxy"]
+    Caddy --> Apps["VM Applications · Root Camp"]
+    Caddy --> Monitor["VM Surveillance · Grafana"]
+    Probes["Prometheus et sondes"] --> Monitor
+    LAN["Réseau domestique"] --> DNS["AdGuard Home · DNS et DHCP"]
+    Admin["VM Administration · Terraform et Ansible"] --> PVE["Proxmox"]
+```
 
-<p align="center">
-  <img src="docs/architecture.svg" alt="Architecture Homelab — Proxmox, VM Docker, Caddy, Keycloak SSO, Jellyfin, GPU NVIDIA" width="100%">
-</p>
+[Schéma de l’architecture média d’origine](docs/architecture.svg)
 
 ---
 
@@ -61,26 +69,28 @@ Le schéma ci-dessous présente l'architecture média d'origine.
 |---|---|
 | **Hyperviseur** | Proxmox VE · Intel Core i7 · GPU NVIDIA Quadro P1000 |
 | **VM multimédia** | Ubuntu Server 24.04 · 6 vCPU / 12 Go RAM · Docker |
-| **Conteneurs** | ~20 services (média · acquisition · SSO · portail · supervision) |
+| **VM dédiées** | Applications et surveillance sous Debian 13 |
 
 ---
 
-## 🧩 Les services
+## 🧩 Les services en fonctionnement
 
 | Domaine | Composants |
 |---|---|
-| 🎬 **Média** | Jellyfin (+ Jellyfin Enhanced) · Jellyseerr |
-| 📥 **Acquisition** | Prowlarr · Sonarr · Radarr · qBittorrent · FlareSolverr |
-| 🔐 **Accès & SSO** | Caddy · Keycloak · oauth2-proxy (passerelle SSO) · access-approve |
-| 🧭 **Portail & gestion** | Homarr (portail des services) · Dockge (stacks `compose`) |
-| 📊 **Supervision** | Prometheus · Grafana · cAdvisor · exportateur GPU · bot Telegram |
-| 💾 **Sauvegardes** | archive quotidienne + image de VM hebdomadaire |
+| Média | Jellyfin et Jellyseerr |
+| Acquisition | Prowlarr, Tiramisu et FlareSolverr |
+| Accès et SSO | Caddy, Keycloak, oauth2-proxy et validation des inscriptions |
+| Réseau domestique | AdGuard Home pour le DNS et le DHCP |
+| Gestion des conteneurs | Dockhand |
+| Applications | Root Camp |
+| Surveillance | Prometheus, Grafana, sondes de disponibilité et alertes Telegram |
+| Sauvegardes | Copies Proxmox planifiées avec rotation automatique |
 
 ---
 
 ## 🗂️ Structure du dépôt
 
-La configuration est versionnée **par domaine** (les secrets restent dans des `.env` non committés) :
+Le dépôt rassemble des exemples de configuration par domaine, ainsi que l’historique de l’architecture. Les configurations de déploiement et les secrets restent privés.
 
 | Dossier | Contenu |
 |---|---|
