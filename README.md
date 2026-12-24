@@ -6,6 +6,10 @@
 
 Proxmox VE · Terraform · Ansible · Docker · Caddy · Keycloak · Prometheus · Grafana
 
+[Architecture](#architecture-actuelle) · [Réalisations](#réalisations) · [Exemples](#explorer-le-dépôt)
+
+![Illustration du projet Homelab ESADO avec un serveur compact et un commutateur réseau.](docs/homelab-cover.webp)
+
 </div>
 
 J’ai construit ce homelab autour de Jellyfin, puis fait évoluer l’infrastructure pour déployer, surveiller et sauvegarder plusieurs services. Root Camp et la supervision disposent aujourd’hui de leurs propres machines virtuelles. Le serveur historique assure encore l’accès web, l’authentification, les services réseau et le streaming.
