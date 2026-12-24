@@ -1,185 +1,45 @@
 <div align="center">
 
-# 🎬 Homelab
+# Homelab ESADO
 
-**Mon serveur multimédia auto-hébergé — un projet personnel d'apprentissage
-autour de Jellyfin, avec authentification unique (SSO) et transcodage GPU.**
+**Infrastructure auto-hébergée pour le réseau domestique, le streaming familial et les applications web.**
 
-> Je débute dans l'auto-hébergement. Ce homelab est mon terrain d'apprentissage —
-> documenté honnêtement, avec ce qui marche et ce qu'il me reste à améliorer.
-
-![Proxmox](https://img.shields.io/badge/Hyperviseur-Proxmox%20VE-E57000?logo=proxmox&logoColor=white)
-![Ubuntu](https://img.shields.io/badge/VM-Ubuntu%2024.04-E95420?logo=ubuntu&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Jellyfin](https://img.shields.io/badge/Média-Jellyfin-00A4DC?logo=jellyfin&logoColor=white)
-![Keycloak](https://img.shields.io/badge/SSO-Keycloak-4D4D4D?logo=keycloak&logoColor=white)
-![NVIDIA](https://img.shields.io/badge/Transcodage-NVENC-76B900?logo=nvidia&logoColor=white)
-![Caddy](https://img.shields.io/badge/Proxy-Caddy-1F88C0?logo=caddy&logoColor=white)
+Proxmox VE · Terraform · Ansible · Docker · Caddy · Keycloak · Prometheus · Grafana
 
 </div>
 
----
+J’ai construit ce homelab autour de Jellyfin, puis fait évoluer l’infrastructure pour déployer, surveiller et sauvegarder plusieurs services. Root Camp et la supervision disposent aujourd’hui de leurs propres machines virtuelles. Le serveur historique assure encore l’accès web, l’authentification, les services réseau et le streaming.
 
-## 📖 L'idée
+## Architecture actuelle
 
-Offrir à ma famille un streaming privé, simple et soigné — accessible depuis le
-navigateur, la TV ou le mobile — tout en gardant la maîtrise de mes données et en
-apprenant l'administration système au passage.
+![Topologie du homelab ESADO. Caddy relie les clients web aux applications, à Grafana et à Jellyfin. AdGuard Home dessert le réseau local. Terraform, Ansible et les sauvegardes opèrent sur les VM Proxmox.](docs/architecture-portfolio.svg)
 
-> 🧭 **Ce projet a beaucoup changé depuis ses débuts.**
-> Pour comprendre d'où il vient : **[avant / après, et pourquoi](docs/evolution.md)** —
-> chaque brique ajoutée répond à un problème que j'ai rencontré.
-
----
-
-## 🗺️ Architecture
-
-> Caddy reste le point d'entrée web et Keycloak assure l'authentification unique. Le serveur
-> multimédia conserve son GPU dédié au transcodage Jellyfin.
-
-L'infrastructure Proxmox est désormais répartie par rôle.
-
-| Rôle | Services |
+| Rôle | Services et choix d’architecture |
 |---|---|
-| Cinéma, accès web et réseau | Jellyfin, Caddy, Keycloak et DNS domestique |
-| Applications | Root Camp dans une VM dédiée |
-| Surveillance | Prometheus, Grafana et sondes de disponibilité dans une VM dédiée |
-| Administration | Terraform et Ansible depuis une VM de gestion |
-| Laboratoire et modèles | Essais isolés et clonage des nouvelles VM Debian |
+| Accès web | Caddy termine le TLS. Keycloak fournit l’authentification unique, avec oauth2-proxy et des droits par rôle pour les services protégés. |
+| Réseau et média | AdGuard Home gère le DNS et le DHCP domestiques. Jellyfin utilise une Quadro P1000 passée à la VM pour le transcodage matériel. |
+| Applications | Root Camp fonctionne dans une VM Debian dédiée. Sa base bénéficie d’une sauvegarde quotidienne. |
+| Supervision | Prometheus collecte les métriques des services et des sondes HTTP. Grafana les présente et envoie les alertes sur Telegram. |
+| Administration | Terraform provisionne les VM et le modèle Debian. Ansible configure les machines depuis une VM de gestion. |
 
-```mermaid
-flowchart LR
-    Client["Navigateur"] --> Caddy["Caddy"]
-    Caddy --> Media["Jellyfin"]
-    Caddy --> SSO["Keycloak et oauth2-proxy"]
-    Caddy --> Apps["VM Applications · Root Camp"]
-    Caddy --> Monitor["VM Surveillance · Grafana"]
-    Probes["Prometheus et sondes"] --> Monitor
-    LAN["Réseau domestique"] --> DNS["AdGuard Home · DNS et DHCP"]
-    Admin["VM Administration · Terraform et Ansible"] --> PVE["Proxmox"]
-```
+## Réalisations
 
-[Schéma de l’architecture média d’origine](docs/architecture.svg)
+- **Séparer les applications du serveur média.** J’ai migré Root Camp et la supervision vers des VM dédiées et vérifié les services après bascule. [Historique de l’architecture](docs/evolution.md)
+- **Unifier la connexion aux services web.** J’ai mis en place le SSO avec Keycloak et un workflow de validation des inscriptions, tout en conservant la connexion depuis les applications Jellyfin. [Passerelle SSO](auth/sso-gateway/)
+- **Accélérer le streaming sur un GPU de portable.** J’ai documenté le passthrough PCI, les étapes de diagnostic et la configuration qui a permis d’utiliser NVENC. [Retour d’expérience GPU](docs/transcodage-gpu.md)
+- **Maîtriser la rotation des sauvegardes.** J’ai vérifié la liste des archives à retirer avant d’appliquer la nouvelle rétention Proxmox, ce qui a libéré **63 Go**. J’ai aussi vérifié le démarrage d’une VM restaurée sur un réseau isolé. [Exemples de sauvegarde](backup/)
 
----
+## Explorer le dépôt
 
-## 🖥️ Matériel
-
-| | |
+| Sujet | Documentation et exemples |
 |---|---|
-| **Hyperviseur** | Proxmox VE · Intel Core i7 · GPU NVIDIA Quadro P1000 |
-| **VM multimédia** | Ubuntu Server 24.04 · 6 vCPU / 12 Go RAM · Docker |
-| **VM dédiées** | Applications et surveillance sous Debian 13 |
+| Routage HTTPS | [Caddy et proxy inverse](proxy/) |
+| Identité et accès | [Keycloak, oauth2-proxy et validation des inscriptions](auth/) |
+| Métriques et alertes | [Prometheus, Grafana et bot Telegram](monitoring/) |
+| Services média | [Exemples Docker Compose](media/) et [schéma média d’origine](docs/architecture.svg) |
 
----
+## Prochaines étapes
 
-## 🧩 Les services en fonctionnement
+Créer une copie de sauvegarde hors du serveur, valider une restauration applicative de bout en bout et ajouter une sonde indépendante du homelab.
 
-| Domaine | Composants |
-|---|---|
-| Média | Jellyfin et Jellyseerr |
-| Acquisition | Prowlarr, Tiramisu et FlareSolverr |
-| Accès et SSO | Caddy, Keycloak, oauth2-proxy et validation des inscriptions |
-| Réseau domestique | AdGuard Home pour le DNS et le DHCP |
-| Gestion des conteneurs | Dockhand |
-| Applications | Root Camp |
-| Surveillance | Prometheus, Grafana, sondes de disponibilité et alertes Telegram |
-| Sauvegardes | Copies Proxmox planifiées avec rotation automatique |
-
----
-
-## 🗂️ Structure du dépôt
-
-Le dépôt rassemble des exemples de configuration par domaine, ainsi que l’historique de l’architecture. Les configurations de déploiement et les secrets restent privés.
-
-| Dossier | Contenu |
-|---|---|
-| [`media/`](media/) | Jellyfin, Jellyseerr, Prowlarr, Sonarr, Radarr, qBittorrent, FlareSolverr |
-| [`auth/`](auth/) | Keycloak (SSO), la [passerelle SSO](auth/sso-gateway/) (oauth2-proxy) et le service maison **access-approve** (code inclus) |
-| [`proxy/`](proxy/) | Caddy (reverse proxy, TLS) |
-| [`dashboard/`](dashboard/) | Homarr (portail des services) et Dockge (gestion des stacks `compose`) |
-| [`monitoring/`](monitoring/) | Prometheus, Grafana (provisionnés par fichiers), exportateur GPU, [bot Telegram](monitoring/telegram-bot/) |
-| [`backup/`](backup/) | Scripts de sauvegarde : archive quotidienne + copie tirée par l'hyperviseur |
-| [`docs/`](docs/) | Schéma d'architecture, [évolution du projet](docs/evolution.md) et notes détaillées |
-
----
-
-## ✨ Fonctionnalités marquantes
-
-🎮 **Transcodage matériel sur GPU (NVENC)** — *ce qui m'a le plus appris.*
-Passer un GPU de laptop à une VM est réputé difficile ; après pas mal de tâtonnements, j'y suis
-arrivé avec un firmware OVMF patché et une petite table ACPI sur mesure.
-→ **[Le détail, erreurs comprises](docs/transcodage-gpu.md)**
-
-🔐 **SSO + validation des inscriptions** — un seul compte (Keycloak) pour tout, sans casser les
-applis natives (Quick Connect, login TV par QR code). L'accès est protégé par un rôle : un nouvel
-inscrit n'entre **qu'après ma validation** (en un clic, depuis un lien sécurisé).
-
-```mermaid
-flowchart LR
-    A[Inscription] --> B[Compte créé<br/>sans accès]
-    B --> C[Notification à l'admin]
-    C --> D{Je valide ?}
-    D -->|Oui| E[Rôle media<br/>→ accès ouvert]
-    D -->|Non| F[Compte désactivé]
-```
-
-🚪 **SSO devant *tous* les services d'administration** — plus un mot de passe par outil : Caddy
-demande d'abord à une passerelle (`oauth2-proxy`, mode `forward_auth`) si la session Keycloak est
-valide **et** si le rôle attendu est présent. Une seule connexion couvre tous les sous-domaines,
-et le trafic des applications ne traverse pas la passerelle.
-→ **[Comment c'est branché, et ce qui m'a coûté du temps](auth/sso-gateway/)**
-
-💾 **Sauvegardes Proxmox avec rotation** — les VM en service ont des tâches de copie planifiées.
-Les sauvegardes Proxmox sont conservées selon l’âge et la fréquence définis pour chaque tâche.
-Root Camp dispose aussi d’une copie quotidienne de sa base.
-→ **[Exemples de scripts de sauvegarde](backup/)**
-
-🎨 **Thème & interface personnalisés** « Homelab » (branding, page d'accueil, écran TV).
-
----
-
-## 🔒 Sécurité & sauvegardes
-
-- Façade unique avec TLS · SSO côté navigateur · SSH par clé uniquement · `fail2ban`.
-- **Tous les services d'administration derrière le SSO** (Keycloak + oauth2-proxy, contrôle par
-  rôle) ; les anciens accès filtrés par réseau (LAN + Tailscale) restent en repli.
-- Aucun secret dans le dépôt (les `.env` ne sont pas versionnés) · sauvegardes automatisées à deux
-  niveaux, dont une copie sur un autre disque physique.
-- Le durcissement complet fait partie de la roadmap — je n'en suis qu'au début.
-
----
-
-## 🛤️ Roadmap
-
-**✅ Fait**
-- [x] Stack média (Jellyfin + Jellyseerr + *arr)
-- [x] SSO Keycloak + applis natives préservées (Quick Connect, login TV par QR)
-- [x] Accès par rôle + **validation des inscriptions** (un clic, login-gated)
-- [x] [Transcodage matériel GPU (NVENC)](docs/transcodage-gpu.md)
-- [x] Thème & interface personnalisés « Homelab »
-- [x] [**SSO devant tous les services d'administration**](auth/sso-gateway/) (oauth2-proxy + rôles Keycloak)
-- [x] Sauvegardes Proxmox planifiées avec rotation et copie quotidienne de la base Root Camp
-- [x] [Supervision provisionnée par fichiers + alertes](monitoring/) (e-mail et Telegram)
-- [x] Gestion des conteneurs avec Dockhand
-
-**🔧 En cours / à faire**
-- [ ] Pare-feu hôte avec garde-fou anti-lockout
-- [ ] `fail2ban` sur l'authentification native Jellyfin
-- [ ] **Valider une restauration complète de bout en bout** après le test de démarrage d’une VM restaurée en réseau isolé
-- [ ] Sauvegarde hors du boîtier (la règle 3-2-1 n'est respectée qu'à moitié)
-- [ ] Alerter aussi en cas d'**échec** d'une sauvegarde (aujourd'hui : un simple fichier journal)
-- [ ] Déconnexion globale du SSO + limitation de débit devant la passerelle
-- [ ] Documenter l'accès de repli par Tailscale
-- [ ] Durcissement Docker (rotation des logs, healthchecks, images figées partout)
-
-**🌱 À explorer (objectifs d'apprentissage — pas encore démarré)**
-- [x] Configurer les VM d’applications et de surveillance avec **Ansible**
-- [x] Provisionner les VM et le modèle Debian avec **Terraform**
-- [ ] Ajouter une sonde indépendante du homelab pour tester les sites depuis Internet
-
----
-
-<div align="center">
-<sub>Projet personnel · auto-hébergé · en apprentissage continu 🌱</sub>
-</div>
+[Retour au portfolio](https://esado95.github.io/)
