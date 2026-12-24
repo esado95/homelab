@@ -130,11 +130,10 @@ valide **et** si le rôle attendu est présent. Une seule connexion couvre tous 
 et le trafic des applications ne traverse pas la passerelle.
 → **[Comment c'est branché, et ce qui m'a coûté du temps](auth/sso-gateway/)**
 
-💾 **Sauvegardes automatisées à deux niveaux** — une petite archive quotidienne (bases, fichiers
-`compose`, configurations, inventaire des versions d'images) et une image complète de la VM chaque
-semaine. L'archive est **tirée** par l'hyperviseur, pas poussée par le serveur : un serveur
-compromis ne peut pas effacer les sauvegardes.
-→ **[La stratégie, la restauration et les limites qui restent](backup/)**
+💾 **Sauvegardes Proxmox avec rotation** — les VM en service ont des tâches de copie planifiées.
+Les sauvegardes Proxmox sont conservées selon l’âge et la fréquence définis pour chaque tâche.
+Root Camp dispose aussi d’une copie quotidienne de sa base.
+→ **[Exemples de scripts de sauvegarde](backup/)**
 
 🎨 **Thème & interface personnalisés** « Homelab » (branding, page d'accueil, écran TV).
 
@@ -160,14 +159,14 @@ compromis ne peut pas effacer les sauvegardes.
 - [x] [Transcodage matériel GPU (NVENC)](docs/transcodage-gpu.md)
 - [x] Thème & interface personnalisés « Homelab »
 - [x] [**SSO devant tous les services d'administration**](auth/sso-gateway/) (oauth2-proxy + rôles Keycloak)
-- [x] [Sauvegardes automatisées](backup/) : archive quotidienne + image de VM hebdomadaire
+- [x] Sauvegardes Proxmox planifiées avec rotation et copie quotidienne de la base Root Camp
 - [x] [Supervision provisionnée par fichiers + alertes](monitoring/) (e-mail et Telegram)
-- [x] [Portail interne et gestion des stacks](dashboard/) (Homarr, Dockge)
+- [x] Gestion des conteneurs avec Dockhand
 
 **🔧 En cours / à faire**
 - [ ] Pare-feu hôte avec garde-fou anti-lockout
 - [ ] `fail2ban` sur l'authentification native Jellyfin
-- [ ] **Tester une restauration complète de bout en bout** — jamais fait, donc jamais prouvé
+- [ ] **Valider une restauration complète de bout en bout** après le test de démarrage d’une VM restaurée en réseau isolé
 - [ ] Sauvegarde hors du boîtier (la règle 3-2-1 n'est respectée qu'à moitié)
 - [ ] Alerter aussi en cas d'**échec** d'une sauvegarde (aujourd'hui : un simple fichier journal)
 - [ ] Déconnexion globale du SSO + limitation de débit devant la passerelle
@@ -175,9 +174,9 @@ compromis ne peut pas effacer les sauvegardes.
 - [ ] Durcissement Docker (rotation des logs, healthchecks, images figées partout)
 
 **🌱 À explorer (objectifs d'apprentissage — pas encore démarré)**
-- [ ] Apprendre **Ansible** pour automatiser la configuration des services
-- [ ] Apprendre **Terraform** pour provisionner l'infrastructure (Infrastructure-as-Code)
-- [ ] Superviser l'hyperviseur lui-même, et une sonde externe pour tester le site depuis Internet
+- [x] Configurer les VM d’applications et de surveillance avec **Ansible**
+- [x] Provisionner les VM et le modèle Debian avec **Terraform**
+- [ ] Ajouter une sonde indépendante du homelab pour tester les sites depuis Internet
 
 ---
 
