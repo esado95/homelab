@@ -4,7 +4,18 @@
 
 **Infrastructure auto-hébergée pour le réseau domestique, le streaming familial et les applications web.**
 
-Proxmox VE · Terraform · Ansible · Docker · Caddy · Keycloak · Prometheus · Grafana
+<p>
+  <a href="https://www.proxmox.com/"><img src="docs/icons/proxmox.svg" width="32" height="32" alt="Proxmox VE" title="Proxmox VE"></a>
+  <a href="https://developer.hashicorp.com/terraform"><img src="docs/icons/terraform.svg" width="32" height="32" alt="Terraform" title="Terraform"></a>
+  <a href="https://www.ansible.com/"><img src="docs/icons/ansible.svg" width="32" height="32" alt="Ansible" title="Ansible"></a>
+  <a href="https://www.docker.com/"><img src="docs/icons/docker.png" width="32" height="32" alt="Docker" title="Docker"></a>
+  <a href="https://caddyserver.com/"><img src="docs/icons/caddy.png" width="32" height="32" alt="Caddy" title="Caddy"></a>
+  <a href="https://www.keycloak.org/"><img src="docs/icons/keycloak.svg" width="32" height="32" alt="Keycloak" title="Keycloak"></a>
+  <a href="https://adguard.com/adguard-home/overview.html"><img src="docs/icons/adguard-home.svg" width="32" height="32" alt="AdGuard Home" title="AdGuard Home"></a>
+  <a href="https://jellyfin.org/"><img src="docs/icons/jellyfin.svg" width="32" height="32" alt="Jellyfin" title="Jellyfin"></a>
+  <a href="https://prometheus.io/"><img src="docs/icons/prometheus.svg" width="32" height="32" alt="Prometheus" title="Prometheus"></a>
+  <a href="https://grafana.com/oss/grafana/"><img src="docs/icons/grafana.svg" width="32" height="32" alt="Grafana" title="Grafana"></a>
+</p>
 
 [Architecture](#architecture-actuelle) · [Réalisations](#réalisations) · [Exemples](#explorer-le-dépôt)
 
@@ -46,4 +57,4 @@ J’ai construit ce homelab autour de Jellyfin, puis fait évoluer l’infrastru
 
 Créer une copie de sauvegarde hors du serveur, valider une restauration applicative de bout en bout et ajouter une sonde indépendante du homelab.
 
-[Retour au portfolio](https://esado95.github.io/)
+[Retour au portfolio](https://esado95.github.io/) · [Sources des logos](docs/technology-icons.md)
